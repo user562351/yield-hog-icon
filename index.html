@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Yield Hog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body {margin: 0; height: 100%; background: #14213c;}
+  iframe {position: fixed; inset: 0; width: 100%; height: 100%; border: 0;}
+  a {position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; color: #9fc4ff; font: 13px sans-serif; z-index: -1;}
+</style>
+</head>
+<body>
+<iframe id="app" allow="clipboard-write"></iframe>
+<a id="direkt">Yield Hog öffnen</a>
+<script>
+  // HIER steht die Adresse deiner App. Sonst nichts ändern.
+  const APP_URL = "https://high-octane-palm-tree-skedqq4hjrnkz3gwru8ub9.streamlit.app/";
+  document.getElementById("app").src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "embed=true";
+  document.getElementById("direkt").href = APP_URL;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
