@@ -9,17 +9,37 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html, body {margin: 0; height: 100%; background: #14213c;}
-  a {position: fixed; left: 0; right: 0; top: 45%; text-align: center; color: #9fc4ff; font: 16px sans-serif;}
+  html, body {margin: 0; height: 100%; background: #14213c; color: #e8eefc; font: 16px/1.5 sans-serif;}
+  main {min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; text-align: center; padding: 24px; box-sizing: border-box;}
+  img {width: 120px; height: 120px; border-radius: 26px;}
+  button, a.knopf {font: inherit; color: #14213c; background: #ffd166; border: 0; border-radius: 12px; padding: 12px 22px;
+        text-decoration: none; display: none;}
+  a.leise {color: #9fc4ff; font-size: 14px;}
+  p {margin: 0; max-width: 300px; color: #b9c6e0;}
 </style>
 </head>
 <body>
-<a id="direkt">Yield Hog öffnen</a>
+<main>
+  <img src="icon-192.png" alt="Yield Hog">
+  <h1 style="margin:0;font-size:24px">Yield Hog</h1>
+  <p id="hinweis">Tippe oben rechts auf die drei Punkte und wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+  <button id="installieren">Installieren</button>
+  <a class="leise" id="direkt">Ohne Installieren öffnen</a>
+</main>
 <script>
   // HIER steht die Adresse deiner App. Sonst nichts ändern.
   const APP_URL = "https://high-octane-palm-tree-skedqq4hjrnkz3gwru8ub9.streamlit.app/";
   document.getElementById("direkt").href = APP_URL;
-  location.replace(APP_URL);
+  const alsApp = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches || navigator.standalone;
+  if (alsApp) location.replace(APP_URL);
+  let angebot = null;
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); angebot = e;
+    const knopf = document.getElementById("installieren");
+    knopf.style.display = "inline-block";
+    knopf.onclick = () => angebot.prompt();
+  });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
