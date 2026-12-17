@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Yield Hog · Handy verbinden</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<style>
+  html, body {margin: 0; min-height: 100%; background: #14213c; color: #e8eefc; font: 16px/1.5 sans-serif;}
+  main {max-width: 420px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 14px;}
+  img {width: 84px; height: 84px; border-radius: 20px; align-self: center;}
+  h1 {margin: 0; font-size: 22px; text-align: center;}
+  p {margin: 0; color: #b9c6e0;}
+  button, a.knopf {font: inherit; color: #14213c; background: #ffd166; border: 0; border-radius: 12px; padding: 13px 18px;
+        text-decoration: none; text-align: center; cursor: pointer;}
+  button.leise {background: #243556; color: #e8eefc;}
+  textarea {width: 100%; box-sizing: border-box; height: 120px; background: #0e1730; color: #e8eefc; border: 1px solid #33466e;
+        border-radius: 10px; padding: 10px; font: 12px/1.4 monospace;}
+  #status {min-height: 24px; color: #9fe3b0;}
+  #status.fehler {color: #ff9f9f;}
+  a.leise {color: #9fc4ff; text-align: center; font-size: 14px;}
+  ol {margin: 0; padding-left: 20px; color: #b9c6e0;}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="Yield Hog">
+  <h1>Handy verbinden</h1>
+  <p>So meldet sich dein Handy am Dividendentag, ohne zusätzliche App.</p>
+  <ol>
+    <li>Tippe auf „Benachrichtigungen aktivieren“ und erlaube sie.</li>
+    <li>Tippe auf „Schlüssel kopieren“.</li>
+    <li>Füge den Schlüssel in Yield Hog unter Mehr → Benachrichtigungen ein.</li>
+  </ol>
+  <button id="aktivieren">Benachrichtigungen aktivieren</button>
+  <textarea id="schluessel" readonly placeholder="Hier erscheint dein Schlüssel."></textarea>
+  <button id="kopieren" class="leise">Schlüssel kopieren</button>
+  <button id="test" class="leise">Test-Meldung auf diesem Handy</button>
+  <div id="status"></div>
+  <a class="leise" href="./?app=1">Zurück zu Yield Hog</a>
+</main>
+<script>
+  const OEFFENTLICH = "BHYIsaclCOIELmhxcpZvkjVC38AmsxNPmDPgpdBNIuFvHEeObUbsdxKz3mybu-YgvURMcUpseACBo3Gi7DGakWE";
+  const status = (text, fehler) => { const s = document.getElementById("status"); s.textContent = text; s.className = fehler ? "fehler" : ""; };
+  const alsBytes = (b64) => { const p = "=".repeat((4 - b64.length % 4) % 4); const r = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+
+  async function anmelden() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      throw new Error("Dieser Browser kann keine Meldungen. Öffne die Seite in Chrome.");
+    }
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const erlaubt = await Notification.requestPermission();
+    if (erlaubt !== "granted") throw new Error("Die Erlaubnis fehlt. Erlaube Benachrichtigungen für diese Seite in Chrome.");
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: alsBytes(OEFFENTLICH)});
+    const j = sub.toJSON();
+    return {reg, text: JSON.stringify({endpoint: j.endpoint, keys: j.keys})};
+  }
+
+  document.getElementById("aktivieren").onclick = async () => {
+    status("Einen Moment …");
+    try {
+      const {text} = await anmelden();
+      document.getElementById("schluessel").value = text;
+      status("Fertig. Tippe jetzt auf „Schlüssel kopieren“.");
+    } catch (e) { status("Das hat nicht geklappt: " + (e.message || String(e)), true); }
+  };
+  document.getElementById("kopieren").onclick = async () => {
+    const feld = document.getElementById("schluessel");
+    if (!feld.value) { status("Tippe zuerst auf „Benachrichtigungen aktivieren“.", true); return; }
+    try { await navigator.clipboard.writeText(feld.value); }
+    catch (e) { feld.removeAttribute("readonly"); feld.select(); document.execCommand("copy"); feld.setAttribute("readonly", ""); }
+    status("Kopiert. Füge ihn jetzt in Yield Hog ein.");
+  };
+  document.getElementById("test").onclick = async () => {
+    try {
+      const {reg} = await anmelden();
+      await reg.showNotification("Yield Hog", {body: "Das klappt. Meldungen werden auf diesem Handy angezeigt.", icon: "icon-192.png", tag: "test"});
+      status("Test-Meldung gesendet. Siehst du sie nicht, prüfe die Benachrichtigungs-Einstellungen von Chrome.");
+    } catch (e) { status("Das hat nicht geklappt: " + (e.message || String(e)), true); }
+  };
+</script>
+</body>
+</html>
