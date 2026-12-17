@@ -9,7 +9,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(titel, {
     body: daten.body || "",
     icon: "icon-192.png",
-    badge: "icon-192.png",
+    badge: "badge-96.png",
     tag: daten.tag || "yield-hog",
     data: {url: "./?app=1"},
   }));
