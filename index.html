@@ -10,18 +10,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   html, body {margin: 0; height: 100%; background: #14213c;}
-  iframe {position: fixed; inset: 0; width: 100%; height: 100%; border: 0;}
-  a {position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; color: #9fc4ff; font: 13px sans-serif; z-index: -1;}
+  a {position: fixed; left: 0; right: 0; top: 45%; text-align: center; color: #9fc4ff; font: 16px sans-serif;}
 </style>
 </head>
 <body>
-<iframe id="app" allow="clipboard-write"></iframe>
 <a id="direkt">Yield Hog öffnen</a>
 <script>
   // HIER steht die Adresse deiner App. Sonst nichts ändern.
   const APP_URL = "https://high-octane-palm-tree-skedqq4hjrnkz3gwru8ub9.streamlit.app/";
-  document.getElementById("app").src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "embed=true";
   document.getElementById("direkt").href = APP_URL;
+  location.replace(APP_URL);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
