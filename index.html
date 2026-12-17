@@ -31,8 +31,8 @@
   // HIER steht die Adresse deiner App. Sonst nichts ändern.
   const APP_URL = "https://high-octane-palm-tree-skedqq4hjrnkz3gwru8ub9.streamlit.app/";
   document.getElementById("direkt").href = APP_URL;
-  const alsApp = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches || navigator.standalone;
-  if (alsApp) location.replace(APP_URL);
+  // Nur der Start über das Symbol (start_url mit ?app=1) springt weiter, normales Öffnen im Browser nie.
+  if (location.search.includes("app=1")) location.replace(APP_URL);
   let angebot = null;
   addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); angebot = e;
